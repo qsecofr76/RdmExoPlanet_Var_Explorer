@@ -4,3 +4,7 @@ exoclock_cache.json
 *.csv
 .venv/
 venv/
+build/
+dist/
+*.spec
+

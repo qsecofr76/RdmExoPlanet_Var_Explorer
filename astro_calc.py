@@ -1,12 +1,30 @@
 import json
 import math
 import os
+import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 EXOCLOCK_URL = "https://www.exoclock.space/database/planets_json"
-CACHE_FILE = Path(__file__).parent / "exoclock_cache.json"
+
+
+def _get_cache_file() -> Path:
+    if getattr(sys, "frozen", False):
+        base = Path(sys.executable).parent
+        candidate = base / "exoclock_cache.json"
+        try:
+            if base.exists() and os.access(base, os.W_OK):
+                return candidate
+        except OSError:
+            pass
+        app_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "RDMExoPlanetExplorer"
+        app_dir.mkdir(parents=True, exist_ok=True)
+        return app_dir / "exoclock_cache.json"
+    return Path(__file__).parent / "exoclock_cache.json"
+
+
+CACHE_FILE = _get_cache_file()
 
 # Default coordinates: Pordenone, Italy
 DEFAULT_LAT = 45.9569
