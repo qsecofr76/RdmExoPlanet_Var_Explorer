@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+exoclock_cache.json
+*.csv
+.venv/
+venv/
