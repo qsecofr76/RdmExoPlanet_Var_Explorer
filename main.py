@@ -570,6 +570,7 @@ class RDMExoPlanetExplorer(QMainWindow):
             "Altezza\n(Ing / Metà / Usc)",
             "RA (J2000)",
             "Dec (J2000)",
+            "Nome\nSeestar",
         ]
         self.table.setColumnCount(len(self.columns))
         self.table.setHorizontalHeaderLabels(self.columns)
@@ -655,6 +656,7 @@ class RDMExoPlanetExplorer(QMainWindow):
             "Altezza\n(3h post-tramonto)",
             "RA (J2000)",
             "Dec (J2000)",
+            "Nome\nSeestar",
             "Note",
         ]
         self.fv_table.setColumnCount(len(self.fv_columns))
@@ -831,6 +833,12 @@ class RDMExoPlanetExplorer(QMainWindow):
             dec_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.table.setItem(row_idx, 10, dec_item)
 
+            seestar_name = f"{r['ra_deg']:.3f}_{r['dec_deg']:.3f}"
+            ss_item = QTableWidgetItem(seestar_name)
+            ss_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            ss_item.setForeground(QColor("#f59e0b"))
+            self.table.setItem(row_idx, 11, ss_item)
+
         self.table.setSortingEnabled(True)
         if filtered:
             self.table.selectRow(0)
@@ -859,7 +867,8 @@ class RDMExoPlanetExplorer(QMainWindow):
             f"<b>Durata del transito:</b> {r['dur_str']} ({r['dur_h']:.2f} ore)<br>"
             f"<b>Periodo orbitale (ogni quanto transita):</b> {r['period_days']:.5f} giorni ({per_hours:.2f} ore)<br>"
             f"<b>Altezza (Ing / Metà / Usc):</b> {r['alt_ing']:.1f}° / {r['alt_mid']:.1f}° / {r['alt_egr']:.1f}°<br>"
-            f"<b>Coordinate J2000:</b> RA <code>{r['ra_j2000']}</code> | Dec <code>{r['dec_j2000']}</code>"
+            f"<b>Coordinate J2000:</b> RA <code>{r['ra_j2000']}</code> | Dec <code>{r['dec_j2000']}</code><br>"
+            f"<b>Nome probabile Seestar:</b> <code style='color:#f59e0b;'>{r['ra_deg']:.3f}_{r['dec_deg']:.3f}</code>"
         )
         self.btn_copy_radec.setEnabled(True)
         self.canvas.plot_transit(
@@ -917,8 +926,14 @@ class RDMExoPlanetExplorer(QMainWindow):
             dec_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.fv_table.setItem(row_idx, 7, dec_item)
 
+            seestar_name = f"{s['ra_deg']:.3f}_{s['dec_deg']:.3f}"
+            ss_item = QTableWidgetItem(seestar_name)
+            ss_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            ss_item.setForeground(QColor("#f59e0b"))
+            self.fv_table.setItem(row_idx, 8, ss_item)
+
             note_item = QTableWidgetItem(s["notes"])
-            self.fv_table.setItem(row_idx, 8, note_item)
+            self.fv_table.setItem(row_idx, 9, note_item)
 
         self.fv_table.setSortingEnabled(True)
         if self.fast_var_results:
@@ -947,6 +962,7 @@ class RDMExoPlanetExplorer(QMainWindow):
             f"<b>Finestra 3 ore post-tramonto:</b> {t0_str} → {t3_str} (tramonto alle {s['sunset'].strftime('%H:%M')})<br>"
             f"<b>Altezza ({t0_str} → {t3_str}):</b> {s['alt_0']:.0f}° → {s['alt_1']:.0f}° → {s['alt_2']:.0f}° → {s['alt_3']:.0f}°<br>"
             f"<b>Coordinate J2000:</b> RA <code>{s['ra_j2000']}</code> | Dec <code>{s['dec_j2000']}</code><br>"
+            f"<b>Nome probabile Seestar:</b> <code style='color:#f59e0b;'>{s['ra_deg']:.3f}_{s['dec_deg']:.3f}</code><br>"
             f"<b>Note:</b> {s['notes']}<br><br>"
             f"<span style='color:#94a3b8;font-size:11px;'>Nella mappa a destra: <b>Verde</b> = inizio ({t0_str}), <b>Arancio</b> = fine ({t3_str}), <b>Z</b> = Zenit al centro.</span>"
         )
@@ -1055,6 +1071,7 @@ class RDMExoPlanetExplorer(QMainWindow):
                     "Alt_Usc",
                     "RA_J2000",
                     "Dec_J2000",
+                    "Nome_Seestar",
                 ]
             )
             for r in self.current_results:
@@ -1074,6 +1091,7 @@ class RDMExoPlanetExplorer(QMainWindow):
                         f"{r['alt_egr']:.1f}",
                         r["ra_j2000"],
                         r["dec_j2000"],
+                        f"{r['ra_deg']:.3f}_{r['dec_deg']:.3f}",
                     ]
                 )
         self.status_bar.showMessage(f"Esportato con successo: {path}", 5000)
